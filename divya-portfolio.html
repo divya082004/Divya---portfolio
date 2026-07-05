@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divya S — Route Map Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#121A2E;
+    --ink-2:#1B2A4A;
+    --parchment:#EFE6D3;
+    --coral:#E8674A;
+    --teal:#3FA093;
+    --chalk:#F7F3EC;
+    --graphite:#23262B;
+    --gold:#D9A94A;
+    --line: rgba(247,243,236,0.16);
+    --bg: var(--ink);
+    --bg-panel: var(--ink-2);
+    --text: var(--chalk);
+    --text-dim: rgba(247,243,236,0.62);
+    --card-bg: rgba(247,243,236,0.05);
+    --card-border: rgba(247,243,236,0.12);
+  }
+  body.day{
+    --bg:#DCEFF3;
+    --bg-panel:#EFE6D3;
+    --text: var(--graphite);
+    --text-dim: rgba(35,38,43,0.65);
+    --line: rgba(35,38,43,0.18);
+    --card-bg: rgba(255,255,255,0.55);
+    --card-border: rgba(35,38,43,0.12);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    transition:background .6s ease, color .6s ease;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif; margin:0; font-weight:600;}
+  .mono{font-family:'IBM Plex Mono',monospace; letter-spacing:0.06em;}
+  a{color:inherit;}
+
+  /* ---------- Starfield / clouds ambient bg ---------- */
+  #ambient{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+  .star{position:absolute; width:2px; height:2px; background:var(--chalk); border-radius:50%; opacity:.7;}
+  body.day .star{display:none;}
+  .cloud{position:absolute; opacity:0; width:160px; height:50px; background:rgba(255,255,255,0.9); border-radius:50px; filter:blur(2px); transition:opacity .6s ease;}
+  body.day .cloud{opacity:.8;}
+
+  /* ---------- Top bar ---------- */
+  #topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px;
+    background:linear-gradient(to bottom, var(--bg) 60%, transparent);
+  }
+  #topbar .brand{font-family:'Fraunces',serif; font-weight:700; font-size:1.1rem;}
+  #daynight{
+    border:1px solid var(--card-border); background:var(--card-bg); color:var(--text);
+    padding:8px 14px; border-radius:999px; cursor:pointer; font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem; letter-spacing:0.08em; display:flex; gap:8px; align-items:center;
+  }
+  #daynight:focus-visible, a:focus-visible, button:focus-visible{outline:2px solid var(--coral); outline-offset:3px;}
+
+  /* ---------- Route / mini-map (signature element) ---------- */
+  #route{
+    position:fixed; left:28px; top:0; bottom:0; z-index:40;
+    display:flex; align-items:center; pointer-events:none;
+  }
+  #route-track{
+    position:relative; width:2px; height:70vh; background:var(--line);
+  }
+  #route-fill{
+    position:absolute; top:0; left:0; width:100%; background:var(--coral);
+    height:0%; transition:height .15s linear;
+  }
+  .stop-dot{
+    position:absolute; left:50%; transform:translateX(-50%);
+    width:9px; height:9px; border-radius:50%; background:var(--bg);
+    border:2px solid var(--text-dim); transition:all .3s ease;
+  }
+  .stop-dot.active{ background:var(--coral); border-color:var(--coral); box-shadow:0 0 0 5px rgba(232,103,74,0.18);}
+  .stop-label{
+    position:absolute; left:20px; white-space:nowrap; font-size:0.68rem;
+    opacity:0; transform:translateX(-6px); transition:all .3s ease; pointer-events:auto;
+  }
+  .stop-dot.active + .stop-label, .stop-dot:hover + .stop-label{ opacity:1; transform:translateX(0);}
+  @media (max-width: 880px){
+    #route{display:none;}
+    #progress-mobile{position:fixed; top:0; left:0; height:3px; background:var(--coral); z-index:60; transition:width .1s linear;}
+  }
+  @media (min-width: 881px){ #progress-mobile{display:none;} }
+
+  section{ position:relative; z-index:5; padding:120px 10vw 100px; max-width:1100px; margin:0 auto; scroll-margin-top:40px;}
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; color:var(--coral); font-size:0.75rem; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:14px; display:block;}
+
+  /* ---------- Hero ---------- */
+  #hero{ min-height:96vh; display:flex; flex-direction:column; justify-content:center; padding-top:80px;}
+  #hero h1{ font-size:clamp(2.6rem, 7vw, 5.2rem); line-height:1.02; letter-spacing:-0.01em;}
+  #hero .roles{ margin-top:22px; display:flex; gap:14px; flex-wrap:wrap;}
+  .role-chip{ border:1px solid var(--card-border); padding:7px 16px; border-radius:999px; font-size:0.85rem; background:var(--card-bg);}
+  #hero p.lede{ max-width:560px; margin-top:28px; color:var(--text-dim); font-size:1.05rem; line-height:1.6;}
+  .cta-row{ margin-top:36px; display:flex; gap:16px; flex-wrap:wrap;}
+  .btn{ padding:14px 26px; border-radius:8px; text-decoration:none; font-weight:500; font-size:0.95rem; display:inline-flex; align-items:center; gap:8px; transition:transform .2s ease;}
+  .btn:hover{ transform:translateY(-2px);}
+  .btn-primary{ background:var(--coral); color:#fff;}
+  .btn-ghost{ border:1px solid var(--card-border); color:var(--text);}
+  .coords{ position:absolute; bottom:40px; font-size:0.7rem; color:var(--text-dim);}
+
+  /* ---------- generic card ---------- */
+  .card{ background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:28px; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  @media (max-width:720px){ .grid-2{grid-template-columns:1fr;} }
+
+  /* ---------- timeline (Learning Hub) ---------- */
+  .tl{ margin-top:40px; border-left:2px solid var(--line); padding-left:28px; display:flex; flex-direction:column; gap:32px;}
+  .tl-item{ position:relative;}
+  .tl-item::before{ content:''; position:absolute; left:-34px; top:4px; width:11px; height:11px; border-radius:50%; background:var(--teal);}
+  .tl-item .when{ font-family:'IBM Plex Mono',monospace; font-size:0.75rem; color:var(--teal);}
+  .tl-item h3{ font-size:1.2rem; margin-top:6px;}
+  .tl-item p{ color:var(--text-dim); margin-top:6px; line-height:1.55;}
+
+  /* ---------- project cards ---------- */
+  .proj-list{ margin-top:40px; display:flex; flex-direction:column; gap:20px;}
+  .proj{ display:flex; justify-content:space-between; gap:24px; align-items:flex-start; flex-wrap:wrap;}
+  .proj h3{ font-size:1.3rem;}
+  .proj .stack{ margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;}
+  .tag{ font-family:'IBM Plex Mono',monospace; font-size:0.68rem; padding:4px 10px; border-radius:999px; border:1px solid var(--card-border); color:var(--text-dim);}
+  .proj p.desc{ color:var(--text-dim); max-width:520px; line-height:1.6; margin-top:8px;}
+  .proj-index{ font-family:'IBM Plex Mono',monospace; color:var(--text-dim); font-size:0.85rem; min-width:34px;}
+
+  /* ---------- skills hologram ---------- */
+  .skill-panel{ margin-top:40px; display:flex; flex-direction:column; gap:18px;}
+  .skill-row{ display:grid; grid-template-columns:120px 1fr 50px; align-items:center; gap:16px; cursor:default;}
+  .skill-name{ font-weight:500;}
+  .skill-track{ height:8px; background:var(--line); border-radius:999px; overflow:hidden; position:relative;}
+  .skill-fill{ height:100%; background:linear-gradient(90deg, var(--teal), var(--coral)); width:0%; border-radius:999px; transition:width 1.1s cubic-bezier(.2,.8,.2,1);}
+  .skill-pct{ font-family:'IBM Plex Mono',monospace; font-size:0.8rem; text-align:right; color:var(--text-dim);}
+  .skill-tip{ grid-column:1/-1; max-height:0; overflow:hidden; transition:max-height .3s ease; color:var(--text-dim); font-size:0.88rem; line-height:1.5;}
+  .skill-row.open .skill-tip{ max-height:80px; margin-top:4px;}
+
+  /* ---------- achievements ---------- */
+  .ach-grid{ margin-top:40px; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:18px;}
+  .ach-card{ background:var(--card-bg); border:1px solid var(--card-border); border-radius:12px; padding:20px; transition:transform .25s ease, box-shadow .25s ease;}
+  .ach-card:hover{ transform:scale(1.035); box-shadow:0 12px 30px rgba(0,0,0,0.25);}
+  .ach-card .ico{ font-size:1.4rem;}
+  .ach-card h4{ font-family:'Fraunces',serif; font-size:1rem; margin-top:10px;}
+  .ach-card .src{ margin-top:6px; font-size:0.78rem; color:var(--text-dim);}
+
+  /* ---------- resume room ---------- */
+  .resume-panel{ margin-top:36px; display:flex; gap:16px; flex-wrap:wrap;}
+
+  /* ---------- contact ---------- */
+  .contact-grid{ margin-top:40px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px;}
+  .contact-card{ padding:22px; border-radius:12px; border:1px solid var(--card-border); background:var(--card-bg); text-decoration:none; display:flex; flex-direction:column; gap:6px;}
+  .contact-card .label{ font-family:'IBM Plex Mono',monospace; font-size:0.7rem; color:var(--text-dim); text-transform:uppercase;}
+  .contact-card .val{ font-size:1.02rem; font-weight:500;}
+
+  /* ---------- sky deck ---------- */
+  #skydeck{ text-align:center; padding-bottom:160px;}
+  #skydeck h2{ font-size:clamp(1.8rem,5vw,2.6rem); max-width:640px; margin:0 auto; line-height:1.3;}
+  #skydeck p{ color:var(--text-dim); margin-top:18px; max-width:520px; margin-left:auto; margin-right:auto; line-height:1.6;}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="ambient"></div>
+<div id="progress-mobile"></div>
+
+<div id="topbar">
+  <div class="brand">DIVYA S <span class="mono" style="font-size:0.65rem; color:var(--text-dim); font-weight:400;">// UX·UI·DEV</span></div>
+  <button id="daynight" aria-label="Toggle day and night mode">☾ <span id="dn-label">NIGHT</span></button>
+</div>
+
+<nav id="route" aria-label="Section route map">
+  <div id="route-track">
+    <div id="route-fill"></div>
+    <!-- dots injected by JS -->
+  </div>
+</nav>
+
+<main>
+
+  <section id="hero">
+    <span class="eyebrow">Stop 01 — Creative Workspace</span>
+    <h1>Divya S</h1>
+    <div class="roles">
+      <span class="role-chip">UX/UI Designer</span>
+      <span class="role-chip">Front-End Developer</span>
+      <span class="role-chip">Product Designer</span>
+    </div>
+    <p class="lede">A Computer Science and Design graduate from Bengaluru who moves between Figma files and Kotlin code — designing the interface, then building it. This page is a route through what she's learned, made, and shipped so far.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#resume">Preview resume</a>
+      <a class="btn btn-ghost" href="#contact">Get in touch</a>
+    </div>
+    <div class="coords mono">12.9716° N, 77.5946° E — BENGALURU</div>
+  </section>
+
+  <section id="learning">
+    <span class="eyebrow">Stop 02 — Learning Hub</span>
+    <h2>Education &amp; the internship that started it</h2>
+    <div class="tl">
+      <div class="tl-item">
+        <div class="when">2023 — 2026</div>
+        <h3>B.E. Computer Science and Design, BGS College of Engineering and Technology</h3>
+        <p>CGPA 8.04. Focused on design-led computer science — where interface thinking sits alongside code.</p>
+      </div>
+      <div class="tl-item">
+        <div class="when">2020 — 2023</div>
+        <h3>Diploma, Computer Science and Engineering — East West Polytechnic</h3>
+        <p>CGPA 8.08. The foundation year for everything that followed: programming fundamentals and systems basics.</p>
+      </div>
+      <div class="tl-item">
+        <div class="when">Internship</div>
+        <h3>Mind Matrix (CL Infotech Pvt. Ltd.) — Android Development using Generative AI</h3>
+        <p>Built Android apps with Kotlin, Jetpack Compose, Firebase, and Material Design, using Google AI Studio to bring generative AI features into mobile UI.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="frontend">
+    <span class="eyebrow">Stop 03 — Frontend Studio</span>
+    <h2>Interfaces built to run in a browser</h2>
+    <div class="proj-list">
+      <div class="proj">
+        <span class="proj-index">01</span>
+        <div style="flex:1; min-width:220px;">
+          <h3>Weather Forecast Website</h3>
+          <p class="desc">A responsive weather app that pulls live conditions from the OpenWeather API and presents them clearly across screen sizes.</p>
+          <div class="stack"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">OpenWeather API</span></div>
+        </div>
+      </div>
+      <div class="proj">
+        <span class="proj-index">02</span>
+        <div style="flex:1; min-width:220px;">
+          <h3>ReadSphere</h3>
+          <p class="desc">An online reading platform designed in Figma first, then built out with hand-written HTML, CSS, and JavaScript.</p>
+          <div class="stack"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">Figma</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="design">
+    <span class="eyebrow">Stop 04 — Design Studio</span>
+    <h2>Where the interface gets designed before it's built</h2>
+    <div class="proj-list">
+      <div class="proj">
+        <span class="proj-index">01</span>
+        <div style="flex:1; min-width:220px;">
+          <h3>Online Doctor Appointment Application</h3>
+          <p class="desc">A healthcare booking flow designed end-to-end in Figma — from the first screen a patient sees to confirming an appointment slot.</p>
+          <div class="stack"><span class="tag">Figma</span><span class="tag">User Flow</span><span class="tag">Wireframing</span><span class="tag">Prototyping</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mobile">
+    <span class="eyebrow">Stop 05 — Mobile App Studio</span>
+    <h2>Native, on-device experiences</h2>
+    <div class="proj-list">
+      <div class="proj">
+        <span class="proj-index">01</span>
+        <div style="flex:1; min-width:220px;">
+          <h3>Kavya Kanaja — Kannada Poetry Mobile App</h3>
+          <p class="desc">A Kannada poetry reading app designed in Figma and built natively with Kotlin, Jetpack Compose, and Material 3 — carrying literary content into a modern Android UI.</p>
+          <div class="stack"><span class="tag">Kotlin</span><span class="tag">Jetpack Compose</span><span class="tag">Material 3</span><span class="tag">Figma</span></div>
+        </div>
+      </div>
+      <div class="proj">
+        <span class="proj-index">02</span>
+        <div style="flex:1; min-width:220px;">
+          <h3>Online Doctor Appointment Application</h3>
+          <p class="desc">The same healthcare booking concept, carried through from Figma design into a mobile-ready product structure.</p>
+          <div class="stack"><span class="tag">Figma</span><span class="tag">UI Design</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="innovation">
+    <span class="eyebrow">Stop 06 — Innovation Lab</span>
+    <h2>AI, Python, and Firebase experiments</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="font-size:1.1rem;">Generative AI in Android</h3>
+        <p style="color:var(--text-dim); margin-top:10px; line-height:1.6;">During the Mind Matrix internship, generative AI features were wired directly into Android UI using Google AI Studio and Firebase as the backend.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.1rem;">Python &amp; Data Foundations</h3>
+        <p style="color:var(--text-dim); margin-top:10px; line-height:1.6;">Certifications in Data Science basics, Python, and AI/ML round out the design work with a working knowledge of the data side of products.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <span class="eyebrow">Stop 07 — Skills Hub</span>
+    <h2>Hover a bar for how it's used</h2>
+    <div class="skill-panel" id="skill-panel">
+      <!-- rows injected by JS -->
+    </div>
+  </section>
+
+  <section id="achievements">
+    <span class="eyebrow">Stop 08 — Achievement Hall</span>
+    <h2>Certifications &amp; workshops</h2>
+    <div class="ach-grid">
+      <div class="ach-card"><div class="ico">🤖</div><h4>Android App Development using Generative AI</h4><div class="src">Mind Matrix</div></div>
+      <div class="ach-card"><div class="ico">📊</div><h4>Basics of Data Science</h4><div class="src">YJ Infotech Solution</div></div>
+      <div class="ach-card"><div class="ico">🎨</div><h4>UI/UX Design using Figma</h4><div class="src">Design certification</div></div>
+      <div class="ach-card"><div class="ico">🧠</div><h4>Artificial Intelligence and Machine Learning</h4><div class="src">Zetacoding Innovative Solutions</div></div>
+      <div class="ach-card"><div class="ico">✨</div><h4>Generative AI Workshop</h4><div class="src">Accurate Info Solution</div></div>
+      <div class="ach-card"><div class="ico">🐍</div><h4>Basics of Python</h4><div class="src">Infosys Springboard · 19 Sept 2024</div></div>
+      <div class="ach-card"><div class="ico">📚</div><h4>Deep Dive into Python Libraries with Data Application Projects</h4><div class="src">GIGA Skill Technologies</div></div>
+    </div>
+  </section>
+
+  <section id="resume">
+    <span class="eyebrow">Stop 09 — Resume Room</span>
+    <h2>The full resume, in one file</h2>
+    <p style="color:var(--text-dim); margin-top:14px; max-width:520px; line-height:1.6;">Everything on this page — education, internship, skills, and projects — in a single downloadable document.</p>
+    <div class="resume-panel">
+      <a class="btn btn-primary" href="Divya-S-Resume.pdf" target="_blank" rel="noopener">↓ Download resume (PDF)</a>
+      <a class="btn btn-ghost" href="Divya-S-Resume.pdf" target="_blank" rel="noopener">Preview in new tab</a>
+    </div>
+  </section>
+
+  <section id="contact">
+    <span class="eyebrow">Stop 10 — Contact Center</span>
+    <h2>Say hello</h2>
+    <div class="contact-grid">
+      <a class="contact-card" href="mailto:divyashankar004@gmail.com">
+        <span class="label">Email</span>
+        <span class="val">divyashankar004@gmail.com</span>
+      </a>
+      <a class="contact-card" href="tel:+919980186220">
+        <span class="label">Phone</span>
+        <span class="val">+91 99801 86220</span>
+      </a>
+      <a class="contact-card" href="https://linkedin.com/in/divya-s-9b1070338" target="_blank" rel="noopener">
+        <span class="label">LinkedIn</span>
+        <span class="val">divya-s-9b1070338</span>
+      </a>
+      <div class="contact-card" style="cursor:default;">
+        <span class="label">Location</span>
+        <span class="val">Bengaluru, Karnataka</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="skydeck">
+    <span class="eyebrow">Stop 11 — Sky Deck</span>
+    <h2>Thanks for making the whole trip.</h2>
+    <p>Every stop on this route — the studio, the studio work, the certifications — reflects the same thing: an interest in building digital experiences people actually enjoy using.</p>
+    <div class="cta-row" style="justify-content:center; margin-top:28px;">
+      <a class="btn btn-primary" href="#contact">Contact me</a>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ---------- Ambient background: stars (night) + drifting clouds (day) ----------
+const ambient = document.getElementById('ambient');
+for(let i=0;i<70;i++){
+  const s = document.createElement('div');
+  s.className='star';
+  s.style.left = Math.random()*100+'%';
+  s.style.top = Math.random()*100+'%';
+  s.style.opacity = (0.3+Math.random()*0.7).toFixed(2);
+  ambient.appendChild(s);
+}
+for(let i=0;i<5;i++){
+  const c = document.createElement('div');
+  c.className='cloud';
+  c.style.left = Math.random()*90+'%';
+  c.style.top = (5+Math.random()*30)+'%';
+  c.style.transform = `scale(${0.6+Math.random()*0.8})`;
+  ambient.appendChild(c);
+}
+
+// ---------- Day / Night toggle ----------
+const dnBtn = document.getElementById('daynight');
+const dnLabel = document.getElementById('dn-label');
+dnBtn.addEventListener('click', ()=>{
+  document.body.classList.toggle('day');
+  const isDay = document.body.classList.contains('day');
+  dnLabel.textContent = isDay ? 'DAY' : 'NIGHT';
+  dnBtn.firstChild.textContent = isDay ? '☀ ' : '☾ ';
+});
+
+// ---------- Route map: build stops ----------
+const stops = [
+  {id:'hero', label:'Creative Workspace'},
+  {id:'learning', label:'Learning Hub'},
+  {id:'frontend', label:'Frontend Studio'},
+  {id:'design', label:'Design Studio'},
+  {id:'mobile', label:'Mobile App Studio'},
+  {id:'innovation', label:'Innovation Lab'},
+  {id:'skills', label:'Skills Hub'},
+  {id:'achievements', label:'Achievement Hall'},
+  {id:'resume', label:'Resume Room'},
+  {id:'contact', label:'Contact Center'},
+  {id:'skydeck', label:'Sky Deck'},
+];
+const track = document.getElementById('route-track');
+stops.forEach((s,i)=>{
+  const dot = document.createElement('a');
+  dot.href = '#'+s.id;
+  dot.className='stop-dot';
+  dot.style.top = (i/(stops.length-1)*100)+'%';
+  dot.dataset.id = s.id;
+  track.appendChild(dot);
+  const label = document.createElement('a');
+  label.href = '#'+s.id;
+  label.className='stop-label mono';
+  label.style.top = (i/(stops.length-1)*100)+'%';
+  label.textContent = s.label;
+  track.appendChild(label);
+});
+
+const fill = document.getElementById('route-fill');
+const progressMobile = document.getElementById('progress-mobile');
+const dots = document.querySelectorAll('.stop-dot');
+
+function onScroll(){
+  const doc = document.documentElement;
+  const scrollTop = doc.scrollTop || document.body.scrollTop;
+  const scrollHeight = (doc.scrollHeight - doc.clientHeight) || 1;
+  const pct = Math.min(100, (scrollTop/scrollHeight)*100);
+  fill.style.height = pct+'%';
+  progressMobile.style.width = pct+'%';
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    const dot = document.querySelector(`.stop-dot[data-id="${entry.target.id}"]`);
+    if(!dot) return;
+    if(entry.isIntersecting){
+      dots.forEach(d=>d.classList.remove('active'));
+      dot.classList.add('active');
+    }
+  });
+},{threshold:0.4});
+stops.forEach(s=>{
+  const el = document.getElementById(s.id);
+  if(el) observer.observe(el);
+});
+
+// ---------- Skills hologram ----------
+const skillData = [
+  {name:'Figma', pct:95, blurb:'Wireframes, prototypes, and the design system behind every project in the Design and Mobile Studios.'},
+  {name:'HTML', pct:95, blurb:'Structure for ReadSphere and the Weather Forecast site.'},
+  {name:'CSS', pct:90, blurb:'Responsive layout and styling across both Frontend Studio projects.'},
+  {name:'JavaScript', pct:88, blurb:'Interactivity for the weather app and ReadSphere, including the OpenWeather API integration.'},
+  {name:'Kotlin', pct:82, blurb:'Native Android development for Kavya Kanaja and the Mind Matrix internship.'},
+  {name:'Python', pct:75, blurb:'Data science and AI/ML fundamentals from the Innovation Lab certifications.'},
+];
+const panel = document.getElementById('skill-panel');
+skillData.forEach(s=>{
+  const row = document.createElement('div');
+  row.className='skill-row';
+  row.innerHTML = `
+    <div class="skill-name">${s.name}</div>
+    <div class="skill-track"><div class="skill-fill" data-pct="${s.pct}"></div></div>
+    <div class="skill-pct">${s.pct}%</div>
+    <div class="skill-tip">${s.blurb}</div>
+  `;
+  row.addEventListener('mouseenter', ()=>row.classList.add('open'));
+  row.addEventListener('mouseleave', ()=>row.classList.remove('open'));
+  row.addEventListener('click', ()=>row.classList.toggle('open'));
+  row.tabIndex = 0;
+  panel.appendChild(row);
+});
+
+const skillObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      document.querySelectorAll('.skill-fill').forEach(f=>{
+        f.style.width = f.dataset.pct+'%';
+      });
+      skillObserver.disconnect();
+    }
+  });
+},{threshold:0.3});
+skillObserver.observe(document.getElementById('skills'));
+</script>
+
+</body>
+</html>
